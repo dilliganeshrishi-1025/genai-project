@@ -128,6 +128,29 @@ def render_output(result, language, age, gender):
 
     st.write("---")
     
+    # NEW: Explainable AI - Traceability Matrix
+    st.markdown("### 🔍 Explainable AI (Traceability Matrix)")
+    st.markdown("This section maps the AI's advice directly to the raw data found in your report to ensure transparency and trust.")
+    
+    matrix = result.get('traceability_matrix', [])
+    if matrix:
+        # Create a nice HTML table for traceability
+        table_html = "<table style='width: 100%; border-collapse: collapse; border: 1px solid #ddd; margin-bottom: 20px;'>"
+        table_html += "<tr style='background-color: #f2f2f2;'><th style='padding: 12px; border: 1px solid #ddd;'>AI Advice Given</th><th style='padding: 12px; border: 1px solid #ddd;'>Triggered By (Exact Report Quote)</th></tr>"
+        
+        for item in matrix:
+            advice = item.get('advice_given', '')
+            quote = item.get('exact_report_quote', '')
+            table_html += f"<tr><td style='padding: 12px; border: 1px solid #ddd;'>{advice}</td><td style='padding: 12px; border: 1px solid #ddd; font-family: monospace; background-color: #fff9e6;'>{quote}</td></tr>"
+        
+        table_html += "</table>"
+        st.markdown(table_html, unsafe_allow_html=True)
+    else:
+        st.info("No explicit traceability mapping generated for this document.")
+
+    st.write("---")
+
+    
     # 9. Download Button
     plan_text = f"PATIENT ACTION PLAN (Age: {age}, Gender: {gender})\n\n"
     plan_text += f"Document: {result.get('document_type_detected')}\n"
@@ -158,3 +181,12 @@ def render_output(result, language, age, gender):
         file_name=f"action_plan_{age}_{gender.lower()}.txt",
         mime="text/plain"
     )
+
+    if result.get("fhir_bundle"):
+        st.download_button(
+            label="Export to EHR (FHIR)",
+            data=json.dumps(result["fhir_bundle"], indent=2),
+            file_name="patient_fhir_data.json",
+            mime="application/json",
+            type="primary"
+        )

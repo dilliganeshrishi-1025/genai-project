@@ -28,6 +28,8 @@ SCHEMA_KEYS = [
     "ayurveda_warning",
     "irreversible_timeline",
     "cost_guard_suggestion",
+    "fhir_bundle",
+    "traceability_matrix",
 ]
 
 MEDICAL_KNOWLEDGE = """

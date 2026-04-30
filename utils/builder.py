@@ -17,6 +17,7 @@ INSTRUCTIONS:
 5. All food advice must feature specific Indian food names.
 6. Make sure your advice accounts for whether the patient is male, female, young, middle-aged, or elderly.
 7. Return ONLY a valid JSON object matching the requested schema. No markdown, no code fences, no extra text.
+8. You must generate valid, nested FHIR JSON for the fhir_bundle field. Map any detected lab results or vitals to FHIR "Observation" resources (e.g., mapping a Hemoglobin level of 14 g/dL to an Observation with a LOINC code system, valueQuantity, and unit). If no quantifiable lab results are present, omit the fhir_bundle by returning null.
 
 Below is your MEDICAL KNOWLEDGE BASE to pull facts from:
 ------------------------------------------
@@ -46,7 +47,9 @@ JSON SCHEMA REQUIRED:
   "when_to_see_doctor_rules": "Give clear rules: 'See a doctor immediately IF...' versus 'No need to see a doctor IF...'",
   "ayurveda_warning": "Check the exact lab numbers. Explicitly warn against a specific popular Indian herbal/home remedy (e.g. Giloy, Ashwagandha) IF it uniquely damages this exact condition or organ. Output 'Safe' if no major interactions exist.",
   "irreversible_timeline": "Boldly estimate how many months/years the patient has until this condition becomes permanent or severe if they do not change their lifestyle today.",
-  "cost_guard_suggestion": "Evaluate the specialist or tests needed. Formulate a tip suggesting a cheaper baseline test or first-step alternative to save the patient money before getting expensive scans."
+  "cost_guard_suggestion": "Evaluate the specialist or tests needed. Formulate a tip suggesting a cheaper baseline test or first-step alternative to save the patient money before getting expensive scans.",
+  "fhir_bundle": "A valid HL7 FHIR R4 JSON object of resourceType 'Bundle' and type 'collection' containing Observation resources, or null if no quantifiable lab results/vitals exist.",
+  "traceability_matrix": [{{"advice_given": "A specific piece of advice you generated (e.g., 'Avoid spinach')", "exact_report_quote": "The EXACT number/text from the raw report that triggered this advice (e.g., 'Uric Acid: 8.5 mg/dL'). Provide 3-5 of these to prove your reasoning."}}]
 }}
 """
     return prompt

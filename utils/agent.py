@@ -2,6 +2,7 @@ import json
 import google.generativeai as genai
 from google.generativeai.types import FunctionDeclaration
 from utils.builder import build_prompt, validate_output
+from utils.privacy_guard import sanitize_input
 
 analyze_text_document = FunctionDeclaration(
     name="analyze_text_document",
@@ -34,6 +35,9 @@ def _call_gemini_with_prompt_and_data(model, extracted_data, prompt):
         response = model.generate_content(contents, generation_config=config)
     elif extracted_data["type"] == "image":
         contents = [prompt, {"mime_type": extracted_data["mime_type"], "data": extracted_data["content"]}]
+        response = model.generate_content(contents, generation_config=config)
+    elif extracted_data["type"] == "text":
+        contents = [prompt, extracted_data["content"]]
         response = model.generate_content(contents, generation_config=config)
     else:
         return None
@@ -98,6 +102,11 @@ def run_agent(age, gender, language, extracted_data, model):
                 
         # 2. Build prompt
         prompt = build_prompt(age, gender, language, doc_desc)
+        
+        sanitized_content, privacy_instruction = sanitize_input(extracted_data.get("content"), extracted_data.get("type"))
+        extracted_data["content"] = sanitized_content
+        if privacy_instruction:
+            prompt += "\n\n" + privacy_instruction
         
         # 3. Main call
         response = _call_gemini_with_prompt_and_data(model, extracted_data, prompt)
